@@ -1,0 +1,63 @@
+{% extends "core/shell.html" %}
+{% block title %}{{ title }} | COSTRA{% endblock %}
+{% block workspace_content %}
+<div class="page-header page-actions">
+  <h1>{{ title }}</h1>
+  {% for label, url in actions %}<a class="button{% if not forloop.first %} secondary{% endif %}" href="{{ url }}">{{ label }}</a>{% endfor %}
+</div>
+{% if tabs %}
+<nav class="tabs" aria-label="{{ section }} views">
+  {% for label, url in tabs %}<a href="{{ url }}"{% if request.path == url %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+{% endif %}
+{% if period_form %}{% include "reports/period.html" %}{% endif %}
+{% if filters %}
+<form method="get" class="filters">
+  {% if period_form %}
+    {% for name, value in period_form.data.items %}
+      {% if name == "preset" or name == "start" or name == "end" %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endif %}
+    {% endfor %}
+  {% endif %}
+  {% for name, label, current, choices in filters %}
+    <label>{{ label }}
+      {% if choices %}
+        <select name="{{ name }}">
+          {% for value, caption in choices %}<option value="{{ value }}"{% if value == current %} selected{% endif %}>{{ caption }}</option>{% endfor %}
+        </select>
+      {% else %}
+        <input name="{{ name }}" type="search" value="{{ current }}">
+      {% endif %}
+    </label>
+  {% endfor %}
+  <button type="submit">Apply filters</button>
+  <a href="{{ request.path }}">Clear filters</a>
+</form>
+{% endif %}
+{% if totals %}
+<dl class="panel panel-body detail-metrics">{% for label, value in totals %}
+  <div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+{% endfor %}</dl>
+{% endif %}
+<section class="panel">
+  {% if rows %}
+  <div class="table-scroll" tabindex="0" aria-label="{{ title }} table">
+    <table>
+      <thead><tr>{% for heading in headings %}<th scope="col">{{ heading }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for row in rows %}<tr>{% for cell in row %}
+        <td{% if cell.numeric %} class="number"{% endif %}>
+          {% if cell.image %}<img class="thumbnail" src="{{ cell.image }}" alt="" loading="lazy">{% endif %}
+          {% if cell.url %}<a href="{{ cell.url }}">{{ cell.value }}</a>{% else %}{{ cell.value }}{% endif %}
+        </td>
+      {% endfor %}</tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  {% else %}<p class="panel-body muted">No records match this view.</p>{% endif %}
+</section>
+{% if page.has_other_pages %}
+<nav class="pagination" aria-label="Pages">
+  {% if page.has_previous %}<a href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page.previous_page_number }}">Previous</a>{% endif %}
+  <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page.next_page_number }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

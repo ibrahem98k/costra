@@ -1,0 +1,41 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block layout %}
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="shell">
+  <aside class="sidebar" id="workspace-nav">
+    <a class="brand" href="{% url 'workspace' %}"><img src="{% static 'costra/brand.svg' %}" alt=""><strong>COSTRA</strong></a>
+    <nav aria-label="Workspace">
+      <a href="{% url 'workspace' %}"{% if request.resolver_match.url_name == 'workspace' %} aria-current="page"{% endif %} title="Dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Dashboard</span></a>
+      <a href="{% url 'products' %}"{% if section == 'products' %} aria-current="page"{% endif %} title="Products"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4-5 3 2 5 3-1v9h8v-9l3 1 2-5-5-3a4 4 0 0 1-8 0Z"/></svg><span>Products</span></a>
+      <a href="{% url 'materials' %}"{% if section == 'inventory' %} aria-current="page"{% endif %} title="Inventory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4V7Zm0 0 9 4 9-4m-9 4v10m-5-16 10 4"/></svg><span>Inventory</span></a>
+      <a href="{% url 'batches' %}"{% if section == 'production' %} aria-current="page"{% endif %} title="Production &amp; Costing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 4V8l6 4 2-8h3l1 17H3Zm4-5h1m4 0h1m4 0h1"/></svg><span>Production &amp; Costing</span></a>
+      <a href="{% url 'orders' %}"{% if section == 'sales' %} aria-current="page"{% endif %} title="Sales &amp; Orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Zm4 2V6a3 3 0 0 1 6 0v4"/></svg><span>Sales &amp; Orders</span></a>
+      <a href="{% url 'expenses' %}"{% if section == 'expenses' %} aria-current="page"{% endif %} title="Expenses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3Zm4 5h6m-6 4h6m-6 4h3"/></svg><span>Expenses</span></a>
+      <a href="{% url 'profit_analysis' %}"{% if section == 'reports' %} aria-current="page"{% endif %} title="Analytics &amp; Reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18M7 15l4-4 3 2 6-6m-4 0h4v4"/></svg><span>Analytics &amp; Reports</span></a>
+      <a href="{% url 'settings_home' %}"{% if section == 'settings' %} aria-current="page"{% endif %} title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--panel)"/><circle cx="15" cy="17" r="2" fill="var(--panel)"/></svg><span>Settings</span></a>
+    </nav>
+  </aside>
+  <div class="workspace-content">
+    <header class="topbar">
+      <button type="button" class="secondary menu-toggle" id="menu-toggle" aria-controls="workspace-nav" aria-expanded="false">Menu</button>
+      <button type="button" class="secondary sidebar-toggle" id="sidebar-toggle" aria-controls="workspace-nav" aria-expanded="true">Collapse sidebar</button>
+      <span>Apparel Cost &amp; Profit Management</span>
+      <div class="account">
+        <a href="{% url 'global_search' %}" id="global-search-link" title="Search (Ctrl+K)">Search</a>
+        <a href="{% url 'notifications' %}" class="notification-link">Notifications</a>
+        <a href="{% url 'password_change' %}" aria-label="Change password" title="Change password">{{ request.user.get_username }}</a>
+        <form action="{% url 'logout' %}" method="post">
+          {% csrf_token %}
+          <button class="secondary" type="submit">Sign out</button>
+        </form>
+      </div>
+    </header>
+    <main id="main-content" class="content">
+      {% for message in messages %}<p class="flash {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
+      {% block workspace_content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "core/shell.html" %}
+{% block title %}CSV import | COSTRA{% endblock %}
+{% block workspace_content %}
+<h1>CSV import</h1>
+<p>Import new records only. Create active categories first, then import products before variants. Record opening stock through purchases.</p>
+<nav class="tabs" aria-label="CSV templates">
+  {% for label, url in templates %}<a href="{{ url }}">{{ label }} template</a>{% endfor %}
+</nav>
+<form method="post" enctype="multipart/form-data" class="panel panel-body record-form">
+  {% csrf_token %}{{ form.as_p }}<button>Preview import</button>
+</form>
+{% if preview %}
+<section class="panel panel-body purchase-lines">
+  <h2>Preview</h2>
+  <div class="table-scroll" tabindex="0" aria-label="CSV preview"><table>
+    <thead><tr><th scope="col">Line</th><th scope="col">SKU</th><th scope="col">Fields</th><th scope="col">Validation</th></tr></thead>
+    <tbody>{% for line, sku, fields, errors in preview %}
+    <tr><td>{{ line }}</td><td>{{ sku }}</td><td>{% for label, value in fields %}<div>{{ label|capfirst }} · {{ value }}</div>{% endfor %}</td><td>{% for error in errors %}<div>{{ error }}</div>{% empty %}Ready to create{% endfor %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% if can_confirm %}<form action="{% url 'confirm_csv' %}" method="post" class="purchase-lines">
+    {% csrf_token %}<input type="hidden" name="token" value="{{ token }}"><button>Confirm import</button>
+  </form>{% else %}<p class="muted">Correct all errors and upload the file again.</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

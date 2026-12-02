@@ -1,0 +1,11 @@
+{% extends "core/shell.html" %}
+{% block title %}Financial reports | COSTRA{% endblock %}
+{% block workspace_content %}
+<h1>Financial reports</h1>
+<nav class="tabs" aria-label="Analytics">
+{% for label, url in tabs %}<a href="{{ url }}"{% if request.path == url %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+<section class="panel panel-body"><ul>
+{% for name, url in reports %}<li><a href="{{ url }}">{{ name }}</a></li>{% endfor %}
+</ul></section>
+{% endblock %}

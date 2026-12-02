@@ -1,0 +1,21 @@
+{% extends "core/shell.html" %}
+{% block title %}{{ document.title }} | COSTRA{% endblock %}
+{% block workspace_content %}
+<div class="document-actions page-actions">
+  <a class="button" href="{{ pdf_url }}">Download PDF</a>
+  {% if xlsx_url %}<a class="button" href="{{ xlsx_url }}">Download XLSX</a>{% endif %}
+  <button class="secondary" id="print-document" hidden>Print</button>
+  {% if back %}<a href="{{ back }}">Back</a>{% endif %}
+</div>
+{% if period_form %}<div class="document-filters">{% include "reports/period.html" %}</div>{% endif %}
+<article class="document panel panel-body">
+  <h1>{{ document.title }}</h1>
+  {% for note in document.notes %}<p>{{ note }}</p>{% endfor %}
+  <div class="table-scroll" tabindex="0" aria-label="{{ document.title }} table">
+  <table>
+    <thead><tr>{% for heading in document.headers %}<th scope="col">{{ heading }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for row in display_rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table>
+  </div>
+</article>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "core/shell.html" %}
+{% block title %}Notifications | COSTRA{% endblock %}
+{% block workspace_content %}
+<div class="page-header page-actions"><h1>Notifications</h1>
+{% if alerts or notices %}<form method="post" action="{% url 'mark_notifications' %}">
+  {% csrf_token %}<button class="secondary" name="alert" value="all">Mark all read</button>
+</form>{% endif %}</div>
+<section class="panel panel-body">
+{% for alert in alerts %}
+<div class="page-actions purchase-lines">
+  {% if alert.material %}<a href="{% url 'material_edit' alert.material_id %}">Low stock · {{ alert.material.name }}</a>
+  {% else %}<a href="{% url 'product_detail' alert.variant.product_id %}">Low stock · {{ alert.variant.sku }}</a>{% endif %}
+  {% if not alert.read_at %}<form method="post" action="{% url 'mark_notifications' %}">
+    {% csrf_token %}<button class="secondary" name="alert" value="{{ alert.pk }}">Mark read</button>
+  </form>{% else %}<span class="muted">Read</span>{% endif %}
+</div>
+{% endfor %}
+{% for notice in notices %}
+<div class="page-actions purchase-lines">
+  <a href="{{ notice.url }}">{{ notice.message }}</a>
+  {% if not notice.read_at %}<form method="post" action="{% url 'mark_notifications' %}">
+    {% csrf_token %}<button class="secondary" name="alert" value="notice-{{ notice.pk }}">Mark read</button>
+  </form>{% else %}<span class="muted">Read</span>{% endif %}
+</div>
+{% endfor %}
+{% if not alerts and not notices %}<p class="muted">No active notifications.</p>{% endif %}
+</section>
+{% endblock %}

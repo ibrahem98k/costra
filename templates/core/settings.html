@@ -1,0 +1,25 @@
+{% extends "core/shell.html" %}
+{% block title %}Settings | COSTRA{% endblock %}
+{% block workspace_content %}
+<h1>Settings</h1>
+<nav class="tabs" aria-label="Settings pages">
+  <a href="{% url 'password_change' %}">Change password</a>
+  <a href="{% url 'edit_target' %}">Monthly profit target</a>
+  <a href="{% url 'activity' %}">Activity log</a>
+  <a href="{% url 'import_csv' %}">CSV import</a>
+  <a href="{% url 'backups' %}">Backups</a>
+  <a href="{% url 'onboarding' %}">Workspace tour</a>
+</nav>
+<form method="post" enctype="multipart/form-data" class="panel panel-body record-form">
+  <h2>Business profile</h2>
+  {% csrf_token %}{{ form.as_p }}
+  <button>Save profile</button>
+</form>
+<section class="panel panel-body purchase-lines">
+  <h2>About COSTRA</h2>
+  <p>Design and Implementation of a Cost and Profit Analysis System for Customized Apparel Businesses</p>
+  <p>Local mode · English · IQD · Asia/Baghdad · Dark appearance</p>
+  <p>Version 0.1</p>
+  {% if demo %}<p>Fictional demonstration dataset</p>{% endif %}
+</section>
+{% endblock %}

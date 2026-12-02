@@ -1,0 +1,20 @@
+<section class="panel" aria-labelledby="batch-heading">
+  <div class="panel-body">
+    <h2 id="batch-heading">Recent completed batches</h2>
+    {% if batches %}<p class="table-hint muted">Scroll the table to see quantities.</p>{% endif %}
+  </div>
+  {% if batches %}
+    <div class="table-scroll" tabindex="0" aria-label="Recent completed batches table">
+      <table>
+        <thead><tr><th scope="col">Batch</th><th scope="col">Variant</th><th scope="col">Date</th><th scope="col" class="number">Sellable units</th><th scope="col" class="number">Available units</th></tr></thead>
+        <tbody>
+          {% for batch in batches %}
+            <tr><td><a href="{% url 'batch_detail' batch.pk %}">{{ batch.code }}</a></td><td>{{ batch.variant.sku }}</td><td>{{ batch.business_date|date:"j M Y" }}</td><td class="number">{{ batch.sellable_units }}</td><td class="number">{{ batch.available_units }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="panel-body muted">No completed production batches yet.</div>
+  {% endif %}
+</section>

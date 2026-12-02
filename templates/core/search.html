@@ -1,0 +1,17 @@
+{% extends "core/shell.html" %}
+{% block title %}Search | COSTRA{% endblock %}
+{% block workspace_content %}
+<h1>Search</h1>
+<form method="get" class="filters">
+  <label>Search the workspace<input type="search" name="q" id="global-search-input" value="{{ query }}" maxlength="100" autofocus></label>
+  <button>Search</button>
+</form>
+{% for title, results in groups %}
+<section class="panel panel-body purchase-lines">
+  <h2>{{ title }}</h2>
+  <ul>{% for label, url in results %}<li><a href="{{ url }}">{{ label }}</a></li>{% endfor %}</ul>
+</section>
+{% empty %}
+<p class="muted">{% if query %}No results found.{% else %}Find products, variants, materials, orders, batches, and customers.{% endif %}</p>
+{% endfor %}
+{% endblock %}

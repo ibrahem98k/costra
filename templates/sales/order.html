@@ -1,0 +1,80 @@
+{% extends "core/shell.html" %}
+{% block title %}{{ order.number }} | COSTRA{% endblock %}
+{% block workspace_content %}
+<div class="page-header page-actions">
+  <h1>Order {{ order.number }}</h1>
+  {% if order.status == "pending" %}<a class="button" href="{% url 'order_line_new' order.pk %}">Add order line</a>
+  <a href="{% url 'order_edit' order.pk %}">Edit order</a>{% endif %}
+  <a href="{% url 'orders' %}">All orders</a>
+</div>
+<p>{{ order.customer|default:"Walk-in customer" }} · {{ order.business_date|date:"j M Y" }} · <strong>{{ fulfilment }}</strong></p>
+{% if order.notes %}<p class="muted">{{ order.notes }}</p>{% endif %}
+{% for line, price, discount, allocations in rows %}
+<section class="panel panel-body purchase-lines">
+  <h2>{{ line.sku|default:line.variant.sku }}</h2>
+  <p>{{ line.quantity }} units · {{ price }} each · {{ discount }} line discount</p>
+  {% if order.status == "pending" %}
+  <div class="page-actions">
+    <a href="{% url 'allocation_form' order.pk line.pk %}">Allocate a batch</a>
+    <a href="{% url 'order_line_replace' order.pk line.pk %}">Replace line</a>
+    <form method="post" action="{% url 'order_line_remove' order.pk line.pk %}">
+      {% csrf_token %}<button class="secondary" type="submit">Remove line</button>
+    </form>
+  </div>
+  {% endif %}
+  {% if allocations %}
+  <div class="table-scroll" tabindex="0" aria-label="Batch allocations">
+    <table><thead><tr><th scope="col">Batch</th><th scope="col" class="number">Units</th><th scope="col" class="number">Posted COGS</th><th scope="col">Actions</th></tr></thead>
+    <tbody>{% for allocation, cogs in allocations %}
+      <tr><td><a href="{% url 'batch_detail' allocation.batch_id %}">{{ allocation.batch.code }}</a></td>
+      <td class="number">{{ allocation.quantity }}</td><td class="number">{{ cogs }}</td>
+      <td>{% if order.status == "completed" %}<a href="{% url 'order_return' order.pk allocation.pk %}">Record return</a>
+      {% elif order.status == "pending" %}
+      <form method="post" action="{% url 'allocation_remove' order.pk allocation.pk %}">
+        {% csrf_token %}<button class="secondary" type="submit">Remove allocation</button>
+      </form>
+      {% else %}—{% endif %}</td></tr>
+    {% endfor %}</tbody></table>
+  </div>
+  {% else %}<p class="muted">Select production batches for this line before confirmation.</p>{% endif %}
+</section>
+{% empty %}<p class="panel panel-body muted">No order lines yet.</p>{% endfor %}
+{% if rows %}
+<section class="panel panel-body purchase-lines">
+  <h2>Order summary</h2>
+  <dl class="detail-metrics">{% for label, value in summary %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
+</section>
+{% endif %}
+{% if order.status == "pending" or order.status == "confirmed" %}
+<form method="post" action="{% url 'order_action' order.pk %}" class="panel panel-body record-form">
+  <h2>Order actions</h2>
+  {% csrf_token %}{{ action_form.as_p }}
+  <div class="page-actions">
+  {% if order.status == "pending" %}<button name="action" value="confirm">Confirm and reserve</button>
+  {% else %}<button name="action" value="complete">Complete order</button>
+  <button class="secondary" name="action" value="release">Release reservations</button>{% endif %}
+  <button class="secondary" name="action" value="cancel">Cancel order</button>
+  </div>
+</form>
+{% endif %}
+{% if totals %}
+<section class="panel panel-body purchase-lines">
+  <h2><a href="{% url 'invoice_document' order.pk 'print' %}">Invoice {{ order.invoice.number }}</a></h2>
+  <p>Payment status · <strong>{{ payment_state }}</strong></p>
+  <dl class="detail-metrics">{% for label, value in totals %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
+  <a class="button" href="{% url 'order_payment' order.pk %}">Record payment or refund</a>
+</section>
+<section class="panel panel-body purchase-lines">
+  <h2>Returns and credit notes</h2>
+  <ul>{% for line, credit in returns %}
+    <li>{{ line.return_record.business_date }} · <a href="{% url 'credit_document' line.return_record.pk 'print' %}">{{ line.return_record.credit_note.number }}</a> · {{ line.quantity }} × {{ line.allocation.line.sku }} · {{ line.get_condition_display }} · {{ credit }}</li>
+  {% empty %}<li>No returns.</li>{% endfor %}</ul>
+</section>
+<section class="panel panel-body">
+  <h2>Cash history</h2>
+  <ul>{% for entry, amount in cash_rows %}
+    <li>{{ entry.business_date }} · {{ entry.get_direction_display }} · {{ amount }} · {{ entry.method }}{% if entry.reference %} · {{ entry.reference }}{% endif %}</li>
+  {% empty %}<li>No payments or refunds.</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

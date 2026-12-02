@@ -1,0 +1,18 @@
+{% extends "core/shell.html" %}
+{% block title %}Backups | COSTRA{% endblock %}
+{% block workspace_content %}
+<div class="page-header page-actions">
+  <h1>Backups</h1>
+  <form method="post" action="{% url 'backup_now' %}">{% csrf_token %}<button>Create backup</button></form>
+  <a href="{% url 'settings_home' %}">Settings</a>
+</div>
+<section class="panel panel-body">
+  <h2>Local archives</h2>
+  <ul>{% for archive in archives %}<li><a href="{% url 'download_backup' archive %}">{{ archive }}</a></li>
+  {% empty %}<li>No backups yet.</li>{% endfor %}</ul>
+</section>
+<section class="panel panel-body purchase-lines">
+  <h2>Restore offline</h2>
+  <p>Stop COSTRA. From its project directory, run <code>manage.py restore_costra ARCHIVE.zip</code> with its Python environment. Use the filename shown above. Enter the current administrator password and type <code>RESTORE</code> to confirm.</p>
+</section>
+{% endblock %}

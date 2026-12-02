@@ -1,0 +1,23 @@
+{% extends "core/shell.html" %}
+{% block title %}{{ title }} | COSTRA{% endblock %}
+{% block workspace_content %}
+<div class="page-header"><h1>{{ title }}</h1></div>
+{% if form_note %}<p class="muted">{{ form_note }}</p>{% endif %}
+<form method="post" enctype="multipart/form-data" class="panel panel-body record-form">
+  {% csrf_token %}
+  {{ form.as_p }}
+  {% if lines %}
+  <fieldset data-lines>
+    <legend>{{ line_heading|default:"Purchase lines" }}</legend>
+    {{ lines.management_form }}
+    {{ lines.non_form_errors }}
+    <div data-line-list>
+      {% for line in lines %}<div class="line-form">{{ line.as_p }}</div>{% endfor %}
+    </div>
+    <template data-line-template><div class="line-form">{{ lines.empty_form.as_p }}</div></template>
+    <button type="button" class="secondary" data-add-line hidden>{{ add_line_label|default:"Add purchase line" }}</button>
+  </fieldset>
+  {% endif %}
+  <div class="page-actions"><button type="submit">{{ submit|default:"Save" }}</button><a href="{{ back }}">Cancel</a></div>
+</form>
+{% endblock %}

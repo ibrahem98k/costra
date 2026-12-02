@@ -1,0 +1,21 @@
+{% extends "core/shell.html" %}
+{% block title %}Recipe {{ variant.sku }} | COSTRA{% endblock %}
+{% block workspace_content %}
+<div class="page-header page-actions">
+  <h1>Recipe {{ variant.sku }}</h1><a class="button" href="{% url 'recipe_new' variant.pk %}">Add material</a>
+  <a href="{% url 'recipes' %}">All recipes</a>
+</div>
+<p class="muted">{{ variant.product.name }} · Quantities per produced unit</p>
+<div class="panel table-scroll" tabindex="0" aria-label="Recipe materials">
+<table>
+  <thead><tr><th scope="col">Material</th><th scope="col" class="number">Quantity</th><th scope="col">Actions</th></tr></thead>
+  <tbody>{% for line, amount in lines %}<tr>
+    <td>{{ line.material }}</td><td class="number">{{ amount }}</td>
+    <td><div class="page-actions">
+      <a href="{% url 'recipe_edit' variant.pk line.pk %}">Edit</a>
+      <form method="post" action="{% url 'recipe_remove' variant.pk line.pk %}">{% csrf_token %}<button class="secondary" type="submit">Remove</button></form>
+    </div></td>
+  </tr>{% empty %}<tr><td colspan="3">No recipe materials yet.</td></tr>{% endfor %}</tbody>
+</table>
+</div>
+{% endblock %}

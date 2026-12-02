@@ -1,0 +1,78 @@
+{% extends "core/shell.html" %}
+{% block title %}Batch {{ batch.code }} | COSTRA{% endblock %}
+{% block workspace_content %}
+<div class="page-header page-actions">
+  <h1>Batch {{ batch.code }}</h1>
+  {% if batch.status == "draft" %}<a class="button" href="{% url 'batch_edit' batch.pk %}">Edit draft</a>{% endif %}
+  <a href="{% url 'batches' %}">All batches</a>
+</div>
+<section class="panel panel-body purchase-lines">
+  <h2>Production details</h2>
+  <p><a href="{% url 'product_detail' batch.variant.product_id %}">{{ batch.variant.sku }}</a> · {{ batch.business_date|date:"j M Y" }} · {{ batch.get_status_display }}</p>
+  <dl class="detail-metrics">
+    <div><dt>Planned units</dt><dd>{{ batch.planned_units }}</dd></div>
+    <div><dt>Produced units</dt><dd>{{ batch.produced_units }}</dd></div>
+    <div><dt>Sellable units</dt><dd>{{ batch.sellable_units }}</dd></div>
+    <div><dt>Defective units</dt><dd>{{ batch.defective_units }}{% if waste is not None %} ({{ waste }}%){% endif %}</dd></div>
+    {% if batch.status != "draft" %}
+      <div><dt>Actual batch cost</dt><dd>{{ cost }}</dd></div>
+      <div><dt>Historical cost per sellable unit</dt><dd>{{ per_unit }}</dd></div>
+      <div><dt>Current on hand</dt><dd>{{ batch.on_hand }}</dd></div>
+      <div><dt>Reserved</dt><dd>{{ batch.reserved }}</dd></div>
+      {% if not batch.sellable_units %}<div><dt>Production loss</dt><dd>{{ cost }}{% if batch.status == "void" %} (reversed){% endif %}</dd></div>{% endif %}
+    {% endif %}
+  </dl>
+  {% if batch.notes %}<p>{{ batch.notes }}</p>{% endif %}
+</section>
+{% if estimate %}
+<section class="panel purchase-lines">
+  <div class="panel-body"><h2>Current recipe estimate for planned production</h2></div>
+  <div class="table-scroll" tabindex="0" aria-label="Recipe estimate"><table>
+    <thead><tr><th scope="col">Material</th><th scope="col">Required</th><th scope="col">On hand</th><th scope="col">Estimated cost</th><th scope="col">Availability</th></tr></thead>
+    <tbody>{% for material, required, available, value, short in estimate %}
+    <tr><td>{{ material }}</td><td>{{ required }}</td><td>{{ available }}</td><td>{{ value }}</td><td>{{ short|yesno:"Short,Available" }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+<section class="panel purchase-lines">
+  <div class="panel-body"><h2>Actual materials</h2></div>
+  <div class="table-scroll" tabindex="0" aria-label="Actual materials"><table>
+    <thead><tr><th scope="col">Material</th><th scope="col" class="number">Recipe quantity at posting</th><th scope="col" class="number">Quantity used</th><th scope="col" class="number">Posted material cost</th></tr></thead>
+    <tbody>{% for line, used, value, planned in lines %}
+    <tr><td>{{ line.material }}</td><td class="number">{{ planned }}</td><td class="number">{{ used }}</td><td class="number">{{ value }}</td></tr>
+    {% empty %}<tr><td colspan="4">No material usage recorded.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% if batch.status != "draft" %}
+<section class="panel panel-body purchase-lines"><h2>Posted cost components</h2>
+  <dl class="detail-metrics">{% for label, value in components %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
+</section>
+{% endif %}
+{% if orders %}
+<section class="panel panel-body purchase-lines"><h2>Recent order allocations</h2><ul>
+  {% for allocation in orders %}<li>
+  <a href="{% url 'order_detail' allocation.line.order.pk %}">{{ allocation.line.order.number }}</a>
+  · {{ allocation.quantity }} units · {{ allocation.line.order.get_status_display }}
+  </li>{% endfor %}
+</ul></section>
+{% endif %}
+{% if batch.status == "draft" %}
+<details class="panel panel-body">
+  <summary>Review batch actions</summary>
+  <div class="page-actions">
+    <form method="post" action="{% url 'batch_action' batch.pk 'complete' %}">{% csrf_token %}<button type="submit">Complete batch</button></form>
+    <form method="post" action="{% url 'batch_action' batch.pk 'delete' %}">{% csrf_token %}<button type="submit" class="secondary">Delete draft</button></form>
+  </div>
+</details>
+{% elif batch.status == "completed" %}
+<details class="panel panel-body"{% if void_form.errors %} open{% endif %}>
+  <summary>Void batch</summary>
+  <p>Voiding requires all output and affected materials to be safely reversible.</p>
+  <form class="record-form" method="post" action="{% url 'batch_action' batch.pk 'void' %}">
+    {% csrf_token %}{{ void_form.as_p }}
+    <button type="submit" class="secondary">Confirm reversal</button>
+  </form>
+</details>
+{% endif %}
+{% endblock %}

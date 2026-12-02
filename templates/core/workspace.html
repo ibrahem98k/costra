@@ -1,0 +1,76 @@
+{% extends "core/shell.html" %}
+{% block title %}Dashboard | COSTRA{% endblock %}
+{% block workspace_content %}
+      <header class="page-header dashboard-heading">
+        <div><h1>Dashboard</h1>
+          {% if show_tour %}<a href="{% url 'onboarding' %}" class="tour-link">Take the workspace tour</a>{% endif %}
+        </div>
+        <div class="page-actions dashboard-actions">
+        <a class="button" href="{% url 'order_new' %}">New order</a>
+        <a href="{% url 'product_new' %}">New product</a>
+        <a href="{% url 'batch_new' %}">Create batch</a>
+        <a href="{% url 'expense_new' %}">Add expense</a>
+        </div>
+      </header>
+      {% include "reports/period.html" %}
+      {% if financials %}
+      <dl class="headline-metrics" aria-label="Financial highlights">
+        {% for label, value in financials %}
+          {% if label == "Net revenue" or label == "Gross profit" or label == "Operating profit" %}
+            <div class="panel{% if label == 'Operating profit' %} metric-focus{% endif %}">
+              <dt>{{ label }}</dt><dd>{{ value }}</dd>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </dl>
+      {% include "reports/trend.html" %}
+      <div class="dashboard-pair">
+        <section class="panel panel-body"><h2>Profit and loss breakdown</h2>
+          <dl class="detail-metrics">{% for label, value in financials %}
+            {% if label != "Net revenue" and label != "Gross profit" and label != "Operating profit" %}
+              <div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+            {% endif %}
+          {% endfor %}</dl>
+        </section>
+        <section class="panel panel-body"><h2>Sales and cash activity</h2>
+          <dl class="detail-metrics">{% for label, value in sales_details %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
+          <h2>Recently completed orders in this period</h2>
+          <ul class="recent-orders">{% for order in recent_orders %}<li><a href="{% url 'order_detail' order.pk %}">{{ order.number }}</a><time>{{ order.completed_date|date:"j M Y" }}</time></li>
+          {% empty %}<li>No completed orders in this period.</li>{% endfor %}</ul>
+        </section>
+      </div>
+      <div class="dashboard-pair">
+        <section class="panel panel-body"><h2>COGS by component</h2>
+          <dl class="detail-metrics">{% for label, value in cost_rows %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
+        </section>
+        <section class="panel panel-body"><h2>Product leaders</h2>
+          <p>By gross profit</p>
+          <ol>{% for product, result in profit_leaders %}<li><a href="{% url 'product_detail' product.pk %}">{{ product.name }}</a> · {{ result }}</li>{% empty %}<li>No activity in this period.</li>{% endfor %}</ol>
+          <p>By net units sold</p>
+          <ol>{% for product, result in unit_leaders %}<li><a href="{% url 'product_detail' product.pk %}">{{ product.name }}</a> · {{ result }}</li>{% empty %}<li>No activity in this period.</li>{% endfor %}</ol>
+        </section>
+      </div>
+      {% endif %}
+      <div class="dashboard-pair">
+        <section class="panel panel-body">
+          <h2>Current inventory value</h2><p>{{ stock_value }}</p>
+          {% if low_stock_count %}<p><a href="{% url 'low_stock' %}">{{ low_stock_count }} low-stock alert{{ low_stock_count|pluralize }}</a></p>{% endif %}
+        </section>
+        <section class="panel panel-body">
+          <h2>Profit target · {{ target.label }}</h2>
+          {% if target.amount %}
+            <p>{{ target.actual }} actual against {{ target.amount }} target · {{ target.progress }}</p>
+            <progress aria-label="Monthly profit target progress" max="100" value="{{ target.bar }}"></progress>
+            <p>{{ target.remaining }} remaining</p>
+          {% else %}<p class="muted">No target set for this month.</p>{% endif %}
+          <a href="{% url 'edit_target' %}">{% if target.amount %}Edit target{% else %}Set target{% endif %}</a>
+        </section>
+      </div>
+      <h2>Current catalog and production activity</h2>
+      <dl class="summary panel">
+        <div><dt>Active products</dt><dd>{{ product_count }}</dd></div>
+        <div><dt>Active variants</dt><dd>{{ variant_count }}</dd></div>
+        <div><dt>Completed batches</dt><dd>{{ batch_count }}</dd></div>
+      </dl>
+      {% include "core/batch_rows.html" %}
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "core/shell.html" %}
+{% block title %}{{ purchase.reference }} | COSTRA{% endblock %}
+{% block workspace_content %}
+<div class="page-header page-actions">
+  <h1>Purchase {{ purchase.reference }}</h1>
+  {% if purchase.status == "draft" %}<a class="button" href="{% url 'purchase_edit' purchase.pk %}">Edit draft</a>{% endif %}
+  <a href="{% url 'purchases' %}">All purchases</a>
+</div>
+<section class="panel panel-body">
+  <h2>Receipt details</h2>
+  <p>{{ purchase.supplier }} · {{ purchase.business_date|date:"j M Y" }} · {{ purchase.get_status_display }}</p>
+  {% if purchase.notes %}<p>{{ purchase.notes }}</p>{% endif %}
+  {% if total %}<p>Original receipt value <strong>{{ total }}</strong></p>{% endif %}
+</section>
+<section class="panel purchase-lines">
+  <div class="table-scroll" tabindex="0" aria-label="Purchase lines">
+    <table>
+      <thead><tr><th scope="col">Material</th><th scope="col">Purchase unit</th><th scope="col">Quantity</th><th scope="col">Unit price (IQD)</th><th scope="col">Posted value</th></tr></thead>
+      <tbody>{% for line, cost in lines %}<tr>
+        <td>{{ line.material }}</td><td>{{ line.input_unit }}</td><td class="number">{{ line.input_quantity }}</td>
+        <td class="number">{{ line.price_per_input_unit }}</td><td class="number">{{ cost }}</td>
+      </tr>{% empty %}<tr><td colspan="5">No purchase lines.</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+</section>
+{% if purchase.status == "draft" %}
+<details class="panel panel-body">
+  <summary>Review purchase actions</summary>
+  <div class="page-actions">
+    <form method="post" action="{% url 'purchase_action' purchase.pk 'post' %}">{% csrf_token %}<button type="submit">Post to stock</button></form>
+    <form method="post" action="{% url 'purchase_action' purchase.pk 'delete' %}">{% csrf_token %}<button type="submit" class="secondary">Delete draft</button></form>
+  </div>
+</details>
+{% elif purchase.status == "posted" %}
+<details class="panel panel-body"{% if void_form.errors %} open{% endif %}>
+  <summary>Reverse purchase</summary>
+  <p>A reversal is possible only while this purchase is the latest stock activity for each material.</p>
+  <form class="record-form" method="post" action="{% url 'purchase_action' purchase.pk 'void' %}">
+    {% csrf_token %}
+    {{ void_form.as_p }}
+    <button type="submit" class="secondary">Confirm reversal</button>
+  </form>
+</details>
+{% endif %}
+{% endblock %}

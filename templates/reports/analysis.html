@@ -1,0 +1,46 @@
+{% extends "core/shell.html" %}
+{% block title %}{{ title }} | COSTRA{% endblock %}
+{% block workspace_content %}
+<div class="page-header page-actions"><h1>{{ title }}</h1>
+{% if compare %}<a class="button" href="{% url 'compare_products' %}">Compare products</a>{% endif %}</div>
+<nav class="tabs" aria-label="Analytics">
+{% for label, url in tabs %}<a href="{{ url }}"{% if request.path == url %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+{% if note %}<p class="muted">{{ note }}</p>{% endif %}
+{% include "reports/period.html" %}
+{% if metrics %}<section class="panel panel-body">
+  <dl class="detail-metrics">{% for label, value in metrics %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
+  {% if prior_period %}<p>Previous equivalent period {{ prior_period.start|date:"j M Y" }} through {{ prior_period.end|date:"j M Y" }} · Operating profit {{ prior_profit }} · Change {{ comparison }}</p>{% endif %}
+</section>{% endif %}
+{% if product_table %}
+<section class="panel table-scroll" tabindex="0" aria-label="Product profitability">
+<table>
+<thead><tr><th scope="col">Product or variant</th><th scope="col">Revenue</th><th scope="col">COGS</th><th scope="col">Gross profit</th><th scope="col">Margin</th><th scope="col">Net units</th><th scope="col">Realized average COGS</th></tr></thead>
+<tbody>{% for name, revenue, cogs, profit, margin, units, average in products %}
+<tr><td>{{ name }}</td><td class="number">{{ revenue }}</td><td class="number">{{ cogs }}</td><td class="number">{{ profit }}</td><td class="number">{{ margin }}</td><td class="number">{{ units }}</td><td class="number">{{ average }}</td></tr>
+{% empty %}<tr><td colspan="7">No posted sales or returns for this period.</td></tr>{% endfor %}</tbody>
+</table>
+</section>
+{% endif %}
+{% if estimates %}
+<section class="panel panel-body purchase-lines">
+  <h2>Current estimated recipe materials per produced unit</h2>
+  <p class="muted">Estimates use current material averages. They exclude labor and external charges.</p>
+  <div class="table-scroll" tabindex="0" aria-label="Editable recipe cost estimates"><table>
+  <thead><tr><th scope="col">Product</th><th scope="col">Variant</th><th scope="col">Material estimate</th></tr></thead>
+  <tbody>{% for product, variant, estimate in estimates %}<tr><td>{{ product }}</td><td>{{ variant }}</td><td class="number">{{ estimate }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+{% if category_sales %}
+<div class="dashboard-pair">
+  <section class="panel panel-body"><h2>Net revenue by category</h2>
+    <dl class="detail-metrics">{% for category, revenue in category_sales %}<div><dt>{{ category }}</dt><dd>{{ revenue }}</dd></div>{% endfor %}</dl>
+  </section>
+  <section class="panel panel-body"><h2>Best sellers by net units</h2>
+    <ol>{% for product, units in best_sellers %}<li><a href="{% url 'product_detail' product.pk %}">{{ product.name }}</a> · {{ units }}</li>{% endfor %}</ol>
+  </section>
+</div>
+{% endif %}
+{% include "reports/trend.html" %}
+{% endblock %}

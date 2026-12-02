@@ -1,0 +1,31 @@
+{% extends "core/shell.html" %}
+{% load static %}
+{% block title %}{{ title }} | COSTRA{% endblock %}
+{% block workspace_content %}
+<h1>{{ title }}</h1>
+<nav class="tabs" aria-label="Production views">
+{% for label, url in tabs %}<a href="{{ url }}"{% if request.path == url %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+<p class="muted">Scenario calculations leave operational records unchanged.</p>
+<div class="calculator">
+  <form method="post" class="panel panel-body record-form">
+    {% csrf_token %}{{ form.as_p }}
+    <button type="submit">Calculate</button>
+  </form>
+  {% if result %}<section class="panel panel-body" aria-labelledby="result-heading">
+    <h2 id="result-heading">Results</h2>
+    <dl class="detail-metrics">
+    {% for label, value in result %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}
+    </dl>
+  </section>{% endif %}
+</div>
+{% if scenario_chart %}
+<section class="panel panel-body purchase-lines">
+  <h2>Scenario chart</h2>
+  {{ scenario_chart|json_script:"financial-trend-data" }}
+  <div class="chart-area"><canvas id="financial-trend" role="img" aria-label="Scenario calculation chart"></canvas></div>
+</section>
+<script src="{% static 'costra/chart.umd.js' %}" defer></script>
+<script src="{% static 'costra/financial-chart.js' %}" defer></script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "core/shell.html" %}
+{% block title %}Workspace tour | COSTRA{% endblock %}
+{% block workspace_content %}
+<h1>Workspace tour</h1>
+<section class="panel panel-body record-form">
+  <p class="muted">Step {{ step }} of {{ total }}</p>
+  <h2>{{ title }}</h2>
+  <p>{{ guidance }}</p>
+  <p><a href="{{ url }}">Open {{ title|lower }}</a></p>
+  <div class="page-actions">
+    {% if previous %}<a href="{% url 'onboarding_step' previous %}">Back</a>{% endif %}
+    {% if next %}<a class="button" href="{% url 'onboarding_step' next %}">Next</a>{% endif %}
+    <form method="post">{% csrf_token %}<button class="secondary">{% if next %}Skip tour{% else %}Finish tour{% endif %}</button></form>
+  </div>
+</section>
+{% endblock %}

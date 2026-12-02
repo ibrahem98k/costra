@@ -1,0 +1,18 @@
+{% load static %}
+{% if trend_rows %}
+<section class="panel panel-body purchase-lines" aria-labelledby="trend-title">
+  <h2 id="trend-title">Financial trend</h2>
+  {{ trend_chart|json_script:"financial-trend-data" }}
+  <div class="chart-area"><canvas id="financial-trend" role="img" aria-label="Net revenue, COGS, operating expenses and operating profit by period"></canvas></div>
+  <details><summary>View trend table</summary>
+    <div class="table-scroll" tabindex="0" aria-label="Financial trend table"><table>
+      <thead><tr><th scope="col">Period</th><th scope="col">Net revenue</th><th scope="col">COGS</th><th scope="col">Operating expenses</th><th scope="col">Operating profit</th></tr></thead>
+      <tbody>{% for label, revenue, cogs, expenses, profit in trend_rows %}
+        <tr><td>{{ label }}</td><td class="number">{{ revenue }}</td><td class="number">{{ cogs }}</td><td class="number">{{ expenses }}</td><td class="number">{{ profit }}</td></tr>
+      {% endfor %}</tbody>
+    </table></div>
+  </details>
+</section>
+<script src="{% static 'costra/chart.umd.js' %}" defer></script>
+<script src="{% static 'costra/financial-chart.js' %}" defer></script>
+{% endif %}

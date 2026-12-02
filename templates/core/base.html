@@ -1,0 +1,22 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}COSTRA{% endblock %}</title>
+  <link rel="icon" href="{% static 'costra/brand.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'costra/app.css' %}">
+  <script src="{% static 'costra/workspace.js' %}" defer></script>
+</head>
+<body>
+  {% block layout %}
+  <main class="auth-layout">
+    <a class="brand" href="{% url 'workspace' %}"><img src="{% static 'costra/brand.svg' %}" alt=""><strong>COSTRA</strong></a>
+    <div class="panel">
+    {% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+    </div>
+  </main>
+  {% endblock %}
+</body>
+</html>

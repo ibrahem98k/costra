@@ -1,0 +1,9 @@
+<form method="get" class="filters report-filters">
+  {% if filters %}{% for name, label, current, choices in filters %}
+    {% if current %}<input type="hidden" name="{{ name }}" value="{{ current }}">{% endif %}
+  {% endfor %}{% endif %}
+  {{ period_form.non_field_errors }}{{ period_form.as_p }}
+  <button type="submit">Apply period</button>
+  <a href="{{ request.path }}">Reset</a>
+</form>
+{% if period %}<p class="muted">{{ period.start|date:"j M Y" }} through {{ period.end|date:"j M Y" }} · Inclusive</p>{% endif %}

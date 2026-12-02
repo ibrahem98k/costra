@@ -1,0 +1,30 @@
+{% extends "core/shell.html" %}
+{% block title %}{{ expense.reference }} | COSTRA{% endblock %}
+{% block workspace_content %}
+<div class="page-header page-actions">
+  <h1>Expense {{ expense.reference }}</h1><a href="{% url 'expenses' %}">All expenses</a>
+  {% if status == "Draft" %}<a class="button" href="{% url 'expense_edit' expense.pk %}">Edit draft</a>{% endif %}
+</div>
+<section class="panel panel-body purchase-lines">
+  <h2>{{ expense.description }}</h2>
+  <p>{{ expense.category.name }} · {{ expense.get_classification_display }} · {{ expense.business_date|date:"j M Y" }} · {{ status }}</p>
+  <strong>{{ amount }}</strong>
+  {% if expense.notes %}<p>{{ expense.notes }}</p>{% endif %}
+  {% if expense.reversal %}<p>Reversed {{ expense.reversal.business_date|date:"j M Y" }} · {{ expense.reversal.reason }}</p>{% endif %}
+</section>
+{% if status == "Draft" %}
+<details class="panel panel-body"><summary>Review expense actions</summary>
+<div class="page-actions">
+  <form method="post" action="{% url 'expense_action' expense.pk 'post' %}">{% csrf_token %}<button>Post expense</button></form>
+  <form method="post" action="{% url 'expense_action' expense.pk 'delete' %}">{% csrf_token %}<button class="secondary">Delete draft</button></form>
+</div>
+</details>
+{% elif status == "Posted" %}
+<details class="panel panel-body"{% if reversal_form.errors %} open{% endif %}>
+<summary>Reverse posted expense</summary>
+<form method="post" class="record-form" action="{% url 'expense_action' expense.pk 'reverse' %}">
+  {% csrf_token %}{{ reversal_form.as_p }}<button class="secondary">Confirm reversal</button>
+</form>
+</details>
+{% endif %}
+{% endblock %}
