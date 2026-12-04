@@ -1,3 +1,4 @@
+import os
 from getpass import getpass
 
 from django.contrib.auth import get_user_model, password_validation
@@ -14,8 +15,11 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--username", default="admin")
         parser.add_argument("--reset", action="store_true")
+        parser.add_argument("--from-environment", action="store_true")
 
-    def handle(self, *args, username, reset, **options):
+    def handle(self, *args, username, reset, from_environment=False, **options):
+        if from_environment and reset:
+            raise CommandError("Use the interactive reset for an existing administrator.")
         User = get_user_model()
         existing = User.objects.first()
         if existing and not reset:
@@ -29,9 +33,14 @@ class Command(BaseCommand):
                 user.full_clean(exclude=["password"])
             except ValidationError as exc:
                 raise CommandError(" ".join(exc.messages)) from exc
-        password = getpass(f"Password for {user.get_username()}: ")
-        if password != getpass("Enter the password again: "):
-            raise CommandError("Passwords did not match.")
+        if from_environment:
+            password = os.environ.get("COSTRA_ADMIN_PASSWORD", "")
+            if not password:
+                raise CommandError("Set COSTRA_ADMIN_PASSWORD to create the first administrator.")
+        else:
+            password = getpass(f"Password for {user.get_username()}: ")
+            if password != getpass("Enter the password again: "):
+                raise CommandError("Passwords did not match.")
         try:
             password_validation.validate_password(password, user)
         except ValidationError as exc:

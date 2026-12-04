@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: costra
+    runtime: docker
+    plan: starter
+    numInstances: 1
+    healthCheckPath: /healthz/
+    disk:
+      name: costra-data
+      mountPath: /var/data
+      sizeGB: 2
+    envVars:
+      - key: COSTRA_ADMIN_PASSWORD
+        generateValue: true
+      - key: COSTRA_DEMO
+        value: "1"

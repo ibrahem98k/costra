@@ -2,6 +2,7 @@ from functools import partial
 
 from django.contrib.auth.views import LogoutView
 from django.conf import settings
+from django.http import HttpResponse
 from django.urls import include, path
 from django.views.static import serve
 
@@ -35,6 +36,13 @@ urlpatterns = [
     path("notifications/", settings_views.notifications, name="notifications"),
     path("notifications/read/", settings_views.mark_notifications, name="mark_notifications"),
 ]
+
+if settings.HOSTED:
+    @login_not_required
+    def health(request):
+        return HttpResponse("ok", content_type="text/plain")
+
+    urlpatterns.append(path("healthz/", health, name="health"))
 
 for asset in ("brand.svg", "garment.svg", "app.css", "workspace.js", "chart.umd.js", "financial-chart.js"):
     urlpatterns.append(path(

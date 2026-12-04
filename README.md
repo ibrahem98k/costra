@@ -34,6 +34,8 @@ In Sales & Orders, create an order, add each item and manually select the batche
 
 Run `setup.bat --demo` for first-time Windows setup with sample data. Run `start.bat` to open the local site once it is ready. `stop.bat` asks only this workspace’s managed server to exit. Backups run at startup and on the first authenticated request of a later day while the managed server is running. The seven latest automatic backups are retained, along with all manual backups.
 
+For an online demo, use the [Render hosting guide](docs/HOSTING.md). The Docker service creates its own administrator and demo database on an attached persistent volume.
+
 If the Python launcher is unavailable, set `COSTRA_PYTHON` to the full path of a working Python 3.12 interpreter before running setup. If port 8000 is occupied, pass an alternate port such as `start.bat 8080`.
 
 See the [user guide](docs/USER_GUIDE.md), [demo guide](docs/DEMO_GUIDE.md), [requirements](docs/REQUIREMENTS.md), [financial formulas](docs/FINANCIAL_FORMULAS.md), [database schema](docs/DATABASE_SCHEMA.md), [use cases and data flow](docs/WORKSPACE_DIAGRAMS.md), [architecture](docs/SYSTEM_ARCHITECTURE.md), [technical guide](docs/TECHNICAL_GUIDE.md), [test report](docs/TEST_REPORT.md) and [implementation plan](IMPLEMENTATION_PLAN.md).

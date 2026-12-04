@@ -1,10 +1,15 @@
 import os
+import re
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-LOCAL_DIR = BASE_DIR / ".local"
+HOSTED = os.environ.get("COSTRA_HOSTED") == "1"
+data_directory = os.environ.get("COSTRA_DATA_DIR")
+if HOSTED and not data_directory:
+    raise ImproperlyConfigured("Set COSTRA_DATA_DIR to the persistent data directory.")
+LOCAL_DIR = Path(data_directory).resolve() if HOSTED else BASE_DIR / ".local"
 SECRET_KEY = os.environ.get("COSTRA_SECRET_KEY")
 if not SECRET_KEY:
     try:
@@ -16,6 +21,17 @@ if len(SECRET_KEY) < 50:
 
 DEBUG = os.environ.get("COSTRA_DEBUG") == "1"
 ALLOWED_HOSTS = ["127.0.0.1", "localhost", "[::1]"]
+if HOSTED:
+    public_host = os.environ.get("COSTRA_PUBLIC_HOST") or os.environ.get("RENDER_EXTERNAL_HOSTNAME", "")
+    if not re.fullmatch(r"[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+", public_host):
+        raise ImproperlyConfigured("Set COSTRA_PUBLIC_HOST to the public hostname.")
+    ALLOWED_HOSTS.append(public_host.lower())
+    DEBUG = False
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = True
+    SECURE_REDIRECT_EXEMPT = [r"^healthz/$"]
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 INSTALLED_APPS = [
     "django.contrib.auth",
     "django.contrib.contenttypes",

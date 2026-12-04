@@ -1,0 +1,12 @@
+.git
+.local
+.venv
+.vercel
+work
+outputs
+backups
+media
+.env*
+**/__pycache__
+**/*.sqlite3*
+**/*.log
