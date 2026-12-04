@@ -58,7 +58,7 @@ def _months(reference):
 def assign_demo_picture(product, image):
     filename = f"{image}.png"
     asset = Path(settings.BASE_DIR) / "demo_assets" / filename
-    name = f"products/demo/{filename}"
+    name = f"products/demo/photos/{filename}"
     if not product.image.storage.exists(name):
         with asset.open("rb") as source:
             name = product.image.storage.save(name, File(source))

@@ -1,25 +1,41 @@
 {% extends "core/shell.html" %}
 {% block title %}Settings | COSTRA{% endblock %}
 {% block workspace_content %}
-<h1>Settings</h1>
-<nav class="tabs" aria-label="Settings pages">
-  <a href="{% url 'password_change' %}">Change password</a>
-  <a href="{% url 'edit_target' %}">Monthly profit target</a>
-  <a href="{% url 'activity' %}">Activity log</a>
-  <a href="{% url 'import_csv' %}">CSV import</a>
-  <a href="{% url 'backups' %}">Backups</a>
-  <a href="{% url 'onboarding' %}">Workspace tour</a>
-</nav>
-<form method="post" enctype="multipart/form-data" class="panel panel-body record-form">
-  <h2>Business profile</h2>
-  {% csrf_token %}{{ form.as_p }}
-  <button>Save profile</button>
-</form>
-<section class="panel panel-body purchase-lines">
-  <h2>About COSTRA</h2>
-  <p>Design and Implementation of a Cost and Profit Analysis System for Customized Apparel Businesses</p>
-  <p>Local mode · English · IQD · Asia/Baghdad · Dark appearance</p>
-  <p>Version 0.1</p>
-  {% if demo %}<p>Fictional demonstration dataset</p>{% endif %}
-</section>
+<header class="page-header">
+  <h1>Settings</h1>
+  <p class="muted">Manage your business profile, account, and local data.</p>
+</header>
+<div class="settings-layout">
+  <form method="post" enctype="multipart/form-data" class="panel panel-body record-form structured-form">
+    <h2>Business profile</h2>
+    {% csrf_token %}
+    <div class="field-grid">{{ form.as_p }}</div>
+    <div class="form-footer"><button type="submit">Save profile</button></div>
+  </form>
+  <aside class="settings-tools" aria-label="Settings tools">
+    <section class="panel panel-body">
+      <h2>Account &amp; planning</h2>
+      <nav class="settings-links" aria-label="Account and planning">
+        <a href="{% url 'password_change' %}"><strong>Change password</strong><small>Update your admin sign-in</small></a>
+        <a href="{% url 'edit_target' %}"><strong>Monthly profit target</strong><small>Set a goal for a month</small></a>
+        <a href="{% url 'onboarding' %}"><strong>Workspace tour</strong><small>Review how COSTRA works</small></a>
+      </nav>
+    </section>
+    <section class="panel panel-body">
+      <h2>Data &amp; history</h2>
+      <nav class="settings-links" aria-label="Data and history">
+        <a href="{% url 'import_csv' %}"><strong>CSV import</strong><small>Preview and import catalog records</small></a>
+        <a href="{% url 'backups' %}"><strong>Backups</strong><small>Create or download a copy of your data</small></a>
+        <a href="{% url 'activity' %}"><strong>Activity log</strong><small>See what changed in the workspace</small></a>
+      </nav>
+    </section>
+    <section class="panel panel-body">
+      <h2>About COSTRA</h2>
+      <p class="muted">Design and Implementation of a Cost and Profit Analysis System for Customized Apparel Businesses</p>
+      <p>Version 0.1 · Local mode · IQD · Asia/Baghdad</p>
+      <p class="muted">English · Dark appearance</p>
+      {% if demo %}<p class="muted">Fictional demonstration dataset</p>{% endif %}
+    </section>
+  </aside>
+</div>
 {% endblock %}

@@ -2,6 +2,8 @@
 
 Set up with `setup.bat --demo` and sign in. About COSTRA identifies the dataset as fictional. The recorded seed reference determines the twelve included calendar months. Rerunning the seed in the same workspace leaves its records in place.
 
+The project includes fifteen photorealistic, AI-generated garment images in `demo_assets/`. These depict the fictional demo products. Demo setup installs them as local catalog media for offline use.
+
 1. On **Dashboard**, select **This month** and then **This year**. Point out that stock and the target's month retain their own date labels.
 2. Open **Products**, find Oversized Hoodie and inspect its variants, cost history and recipe. Use **Inventory → Purchases** and search for **DEMO-PO** to trace a posted receipt.
 3. Open **Production & Costing → Production batches**. Inspect a recent **DEMO-B** batch and its actual components, sellable units and postings.

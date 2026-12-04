@@ -9,7 +9,8 @@ def listing(request, *, title, section, objects, headings, row, actions=(), tabs
     query.pop("page", None)
     return render(request, "core/listing.html", {
         "title": title, "section": section, "headings": headings,
-        "rows": [row(obj) for obj in page], "page": page, "query": query.urlencode(),
+        "rows": [list(zip(headings, row(obj), strict=True)) for obj in page],
+        "page": page, "query": query.urlencode(),
         "actions": actions, "tabs": tabs, "filters": filters,
         "period_form": period_form, "period": period, "totals": totals,
     })

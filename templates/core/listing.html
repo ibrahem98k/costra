@@ -1,9 +1,9 @@
 {% extends "core/shell.html" %}
 {% block title %}{{ title }} | COSTRA{% endblock %}
 {% block workspace_content %}
-<div class="page-header page-actions">
-  <h1>{{ title }}</h1>
-  {% for label, url in actions %}<a class="button{% if not forloop.first %} secondary{% endif %}" href="{{ url }}">{{ label }}</a>{% endfor %}
+<div class="page-header list-heading">
+  <div><h1>{{ title }}</h1><p class="muted list-count">{{ page.paginator.count }} record{{ page.paginator.count|pluralize }}</p></div>
+  <div class="page-actions">{% for label, url in actions %}<a class="button{% if not forloop.first %} secondary{% endif %}" href="{{ url }}">{{ label }}</a>{% endfor %}</div>
 </div>
 {% if tabs %}
 <nav class="tabs" aria-label="{{ section }} views">
@@ -12,7 +12,7 @@
 {% endif %}
 {% if period_form %}{% include "reports/period.html" %}{% endif %}
 {% if filters %}
-<form method="get" class="filters">
+<form method="get" class="filters list-filters" aria-label="Filter {{ title }}">
   {% if period_form %}
     {% for name, value in period_form.data.items %}
       {% if name == "preset" or name == "start" or name == "end" %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endif %}
@@ -38,15 +38,27 @@
   <div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
 {% endfor %}</dl>
 {% endif %}
-<section class="panel">
+{% if request.resolver_match.url_name == 'products' and rows %}
+<div class="catalog-toolbar">
+  <h2>Product catalog</h2>
+  <div class="view-switch" data-catalog-switch role="group" aria-label="Catalog view" hidden>
+    <button type="button" class="secondary" data-mode="grid" aria-pressed="true" aria-controls="catalog-records">Grid</button>
+    <button type="button" class="secondary" data-mode="table" aria-pressed="false" aria-controls="catalog-records">Table</button>
+  </div>
+</div>
+{% endif %}
+<section class="panel list-panel{% if request.resolver_match.url_name == 'products' and rows %} catalog-grid{% endif %}"{% if request.resolver_match.url_name == 'products' and rows %} id="catalog-records"{% endif %}>
   {% if rows %}
   <div class="table-scroll" tabindex="0" aria-label="{{ title }} table">
-    <table>
-      <thead><tr>{% for heading in headings %}<th scope="col">{{ heading }}</th>{% endfor %}</tr></thead>
-      <tbody>{% for row in rows %}<tr>{% for cell in row %}
-        <td{% if cell.numeric %} class="number"{% endif %}>
+    <table class="record-table" role="table" aria-label="{{ title }}">
+      <thead role="rowgroup"><tr role="row">{% for heading in headings %}<th role="columnheader" scope="col">{{ heading }}</th>{% endfor %}</tr></thead>
+      <tbody role="rowgroup">{% for row in rows %}<tr role="row">{% for heading, cell in row %}
+        <td role="cell" data-field="{{ heading|slugify }}" class="{% if cell.numeric %}number {% endif %}{% if forloop.first %}record-primary{% endif %}">
+          <span class="record-label" aria-hidden="true">{{ heading }}</span>
+          <span class="record-value">
           {% if cell.image %}<img class="thumbnail" src="{{ cell.image }}" alt="" loading="lazy">{% endif %}
-          {% if cell.url %}<a href="{{ cell.url }}">{{ cell.value }}</a>{% else %}{{ cell.value }}{% endif %}
+          {% if cell.url %}<a href="{{ cell.url }}">{{ cell.value }}</a>{% elif heading == "Status" %}<span class="record-status" data-status="{{ cell.value|slugify }}">{{ cell.value }}</span>{% else %}{{ cell.value }}{% endif %}
+          </span>
         </td>
       {% endfor %}</tr>{% endfor %}</tbody>
     </table>

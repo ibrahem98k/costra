@@ -1,6 +1,7 @@
 const toggle = document.getElementById("menu-toggle");
 const sidebar = document.getElementById("workspace-nav");
 const sidebarToggle = document.getElementById("sidebar-toggle");
+const menuBackdrop = document.getElementById("menu-backdrop");
 const shell = document.querySelector(".shell");
 const searchLink = document.getElementById("global-search-link");
 if (searchLink) {
@@ -17,6 +18,8 @@ if (searchLink) {
 function setMenu(open) {
   sidebar.classList.toggle("open", open);
   toggle.setAttribute("aria-expanded", String(open));
+  if (menuBackdrop) menuBackdrop.hidden = !open;
+  if (open) (sidebar.querySelector("nav a[aria-current]") || sidebar.querySelector("nav a"))?.focus();
 }
 
 if (sidebarToggle && shell) {
@@ -35,6 +38,10 @@ if (sidebarToggle && shell) {
 
 if (toggle && sidebar) {
   toggle.addEventListener("click", () => setMenu(!sidebar.classList.contains("open")));
+  menuBackdrop?.addEventListener("click", () => {
+    setMenu(false);
+    toggle.focus();
+  });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && sidebar.classList.contains("open")) {
       setMenu(false);
@@ -98,4 +105,34 @@ const printDocument = document.getElementById("print-document");
 if (printDocument) {
   printDocument.hidden = false;
   printDocument.addEventListener("click", () => window.print());
+}
+
+document.querySelectorAll(".report-filters").forEach((form) => {
+  const preset = form.querySelector("select[name='preset']");
+  if (!preset) return;
+  const dates = form.querySelectorAll("[data-custom-date]");
+  const updateDates = () => {
+    dates.forEach((date) => {
+      date.hidden = preset.value !== "custom" && !date.hasAttribute("data-field-error");
+    });
+  };
+  preset.addEventListener("change", updateDates);
+  updateDates();
+});
+
+const catalogSwitch = document.querySelector("[data-catalog-switch]");
+const catalog = document.getElementById("catalog-records");
+if (catalogSwitch && catalog) {
+  const choices = catalogSwitch.querySelectorAll("[data-mode]");
+  const showCatalog = (mode) => {
+    catalog.classList.toggle("catalog-grid", mode === "grid");
+    catalog.classList.toggle("catalog-table", mode === "table");
+    choices.forEach((choice) => choice.setAttribute("aria-pressed", String(choice.dataset.mode === mode)));
+  };
+  showCatalog(localStorage.getItem("costra-catalog-view") === "table" ? "table" : "grid");
+  catalogSwitch.hidden = false;
+  choices.forEach((choice) => choice.addEventListener("click", () => {
+    showCatalog(choice.dataset.mode);
+    localStorage.setItem("costra-catalog-view", choice.dataset.mode);
+  }));
 }

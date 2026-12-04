@@ -6,10 +6,14 @@
   {% if batch.status == "draft" %}<a class="button" href="{% url 'batch_edit' batch.pk %}">Edit draft</a>{% endif %}
   <a href="{% url 'batches' %}">All batches</a>
 </div>
+<div class="record-context">
+  <span class="record-status" data-status="{{ batch.get_status_display|slugify }}">{{ batch.get_status_display }}</span>
+  <a href="{% url 'product_detail' batch.variant.product_id %}">{{ batch.variant.sku }}</a>
+  <time datetime="{{ batch.business_date|date:'Y-m-d' }}">{{ batch.business_date|date:"j M Y" }}</time>
+</div>
 <section class="panel panel-body purchase-lines">
   <h2>Production details</h2>
-  <p><a href="{% url 'product_detail' batch.variant.product_id %}">{{ batch.variant.sku }}</a> · {{ batch.business_date|date:"j M Y" }} · {{ batch.get_status_display }}</p>
-  <dl class="detail-metrics">
+  <dl class="detail-metrics batch-metrics">
     <div><dt>Planned units</dt><dd>{{ batch.planned_units }}</dd></div>
     <div><dt>Produced units</dt><dd>{{ batch.produced_units }}</dd></div>
     <div><dt>Sellable units</dt><dd>{{ batch.sellable_units }}</dd></div>
@@ -60,6 +64,7 @@
 {% if batch.status == "draft" %}
 <details class="panel panel-body">
   <summary>Review batch actions</summary>
+  <p class="muted">Completing the batch records actual material usage and adds sellable units to stock.</p>
   <div class="page-actions">
     <form method="post" action="{% url 'batch_action' batch.pk 'complete' %}">{% csrf_token %}<button type="submit">Complete batch</button></form>
     <form method="post" action="{% url 'batch_action' batch.pk 'delete' %}">{% csrf_token %}<button type="submit" class="secondary">Delete draft</button></form>

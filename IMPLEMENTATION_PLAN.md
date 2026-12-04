@@ -71,4 +71,10 @@ Catalog picture follow-up added 11 local illustrations to the existing demo with
 
 Presentation follow-up reorganized dashboard metrics and charts, clarified primary actions, refined navigation and enlarged catalog thumbnails. Edge/Playwright verified the seeded dashboard at 1440×900, 1280×800 and 390×844, decoded all 15 catalog pictures, and passed period filtering, workbook download and invoice preview with external traffic blocked. All 60 Django tests passed.
 
+Workspace usability redesign grouped navigation and settings tools, added an overview beside the chart, made shared mobile lists display every field as labeled records, and reorganized forms and report links. All 60 Django tests and the Edge purchase-to-expense workflow passed. The seeded browser check also covered desktop and mobile layouts, all catalog pictures, settings links, period filtering, spreadsheet download and invoice preview with external requests blocked.
+
 Use variant-specific recipes, line-level discounts and completed-order payments. Inventory valuation is current. SQLite uses immediate write transactions and guarded stock mutations. Store monetary totals exactly and use Decimal in computation. Use Django templates and maintainable local CSS with minimal JavaScript.
+
+Replaced the fifteen demo illustrations with photorealistic generated PNGs in `demo_assets/`. Verified that all fifteen authenticated image endpoints served the corresponding local files without reseeding existing records.
+
+Refined the product cards to prioritize images, price and availability while retaining the full table. Grouped longer trend periods for readability, made custom dates conditional, and placed order actions and totals beside the order lines. Batch status and quantity/cost summaries were made easier to scan. All 60 Django tests and seeded Edge desktop/mobile checks passed, including the complete purchase-to-sale and return workflow.

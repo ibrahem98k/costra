@@ -23,7 +23,26 @@
           {% endif %}
         {% endfor %}
       </dl>
-      {% include "reports/trend.html" %}
+      {% endif %}
+      <div class="dashboard-overview">
+        {% include "reports/trend.html" %}
+        <aside class="dashboard-snapshot" aria-label="Inventory and target">
+        <section class="panel panel-body">
+          <h2>Current inventory value</h2><p>{{ stock_value }}</p>
+          {% if low_stock_count %}<p><a href="{% url 'low_stock' %}">{{ low_stock_count }} low-stock alert{{ low_stock_count|pluralize }}</a></p>{% endif %}
+        </section>
+        <section class="panel panel-body">
+          <h2>Profit target · {{ target.label }}</h2>
+          {% if target.amount %}
+            <p>{{ target.actual }} actual against {{ target.amount }} target · {{ target.progress }}</p>
+            <progress aria-label="Monthly profit target progress" max="100" value="{{ target.bar }}"></progress>
+            <p>{{ target.remaining }} remaining</p>
+          {% else %}<p class="muted">No target set for this month.</p>{% endif %}
+          <a href="{% url 'edit_target' %}">{% if target.amount %}Edit target{% else %}Set target{% endif %}</a>
+        </section>
+        </aside>
+      </div>
+      {% if financials %}
       <div class="dashboard-pair">
         <section class="panel panel-body"><h2>Profit and loss breakdown</h2>
           <dl class="detail-metrics">{% for label, value in financials %}
@@ -51,21 +70,6 @@
         </section>
       </div>
       {% endif %}
-      <div class="dashboard-pair">
-        <section class="panel panel-body">
-          <h2>Current inventory value</h2><p>{{ stock_value }}</p>
-          {% if low_stock_count %}<p><a href="{% url 'low_stock' %}">{{ low_stock_count }} low-stock alert{{ low_stock_count|pluralize }}</a></p>{% endif %}
-        </section>
-        <section class="panel panel-body">
-          <h2>Profit target · {{ target.label }}</h2>
-          {% if target.amount %}
-            <p>{{ target.actual }} actual against {{ target.amount }} target · {{ target.progress }}</p>
-            <progress aria-label="Monthly profit target progress" max="100" value="{{ target.bar }}"></progress>
-            <p>{{ target.remaining }} remaining</p>
-          {% else %}<p class="muted">No target set for this month.</p>{% endif %}
-          <a href="{% url 'edit_target' %}">{% if target.amount %}Edit target{% else %}Set target{% endif %}</a>
-        </section>
-      </div>
       <h2>Current catalog and production activity</h2>
       <dl class="summary panel">
         <div><dt>Active products</dt><dd>{{ product_count }}</dd></div>

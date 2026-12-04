@@ -138,7 +138,7 @@ def trend(period):
     from apps.reports.periods import Period
 
     span = (period.end - period.start).days + 1
-    step = max(1, (span + 23) // 24)
+    step = 1 if span <= 7 else 7 if span <= 56 else (span + 11) // 12
     cursor = period.start
     while cursor <= period.end:
         end = min(period.end, cursor + timedelta(days=step - 1))

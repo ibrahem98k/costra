@@ -7,8 +7,14 @@
   <a href="{% url 'order_edit' order.pk %}">Edit order</a>{% endif %}
   <a href="{% url 'orders' %}">All orders</a>
 </div>
-<p>{{ order.customer|default:"Walk-in customer" }} · {{ order.business_date|date:"j M Y" }} · <strong>{{ fulfilment }}</strong></p>
+<div class="record-context">
+  <span class="record-status" data-status="{{ fulfilment|slugify }}">{{ fulfilment }}</span>
+  <span>{{ order.customer|default:"Walk-in customer" }}</span>
+  <time datetime="{{ order.business_date|date:'Y-m-d' }}">{{ order.business_date|date:"j M Y" }}</time>
+</div>
 {% if order.notes %}<p class="muted">{{ order.notes }}</p>{% endif %}
+<div class="detail-layout">
+<div class="detail-main">
 {% for line, price, discount, allocations in rows %}
 <section class="panel panel-body purchase-lines">
   <h2>{{ line.sku|default:line.variant.sku }}</h2>
@@ -39,15 +45,16 @@
   {% else %}<p class="muted">Select production batches for this line before confirmation.</p>{% endif %}
 </section>
 {% empty %}<p class="panel panel-body muted">No order lines yet.</p>{% endfor %}
-{% if rows %}
-<section class="panel panel-body purchase-lines">
-  <h2>Order summary</h2>
-  <dl class="detail-metrics">{% for label, value in summary %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
-</section>
-{% endif %}
+</div>
+<aside class="detail-side" aria-label="Order totals and actions">
 {% if order.status == "pending" or order.status == "confirmed" %}
 <form method="post" action="{% url 'order_action' order.pk %}" class="panel panel-body record-form">
   <h2>Order actions</h2>
+  {% if order.status == "pending" %}
+  <p class="muted">Add order lines and select their production batches before confirming.</p>
+  {% else %}
+  <p class="muted">Stock is reserved. Complete the order when it is ready to post.</p>
+  {% endif %}
   {% csrf_token %}{{ action_form.as_p }}
   <div class="page-actions">
   {% if order.status == "pending" %}<button name="action" value="confirm">Confirm and reserve</button>
@@ -57,6 +64,12 @@
   </div>
 </form>
 {% endif %}
+{% if rows %}
+<section class="panel panel-body purchase-lines">
+  <h2>Order summary</h2>
+  <dl class="detail-metrics">{% for label, value in summary %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
+</section>
+{% endif %}
 {% if totals %}
 <section class="panel panel-body purchase-lines">
   <h2><a href="{% url 'invoice_document' order.pk 'print' %}">Invoice {{ order.invoice.number }}</a></h2>
@@ -64,6 +77,10 @@
   <dl class="detail-metrics">{% for label, value in totals %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
   <a class="button" href="{% url 'order_payment' order.pk %}">Record payment or refund</a>
 </section>
+{% endif %}
+</aside>
+</div>
+{% if totals %}
 <section class="panel panel-body purchase-lines">
   <h2>Returns and credit notes</h2>
   <ul>{% for line, credit in returns %}

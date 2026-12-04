@@ -2,8 +2,14 @@
   {% if filters %}{% for name, label, current, choices in filters %}
     {% if current %}<input type="hidden" name="{{ name }}" value="{{ current }}">{% endif %}
   {% endfor %}{% endif %}
-  {{ period_form.non_field_errors }}{{ period_form.as_p }}
+  {{ period_form.non_field_errors }}
+  {% for field in period_form %}
+    <div{% if field.name == "start" or field.name == "end" %} data-custom-date{% endif %}{% if field.errors %} data-field-error{% endif %}>
+      {{ field.label_tag }}{{ field }}{{ field.errors }}
+      {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+    </div>
+  {% endfor %}
   <button type="submit">Apply period</button>
   <a href="{{ request.path }}">Reset</a>
 </form>
-{% if period %}<p class="muted">{{ period.start|date:"j M Y" }} through {{ period.end|date:"j M Y" }} · Inclusive</p>{% endif %}
+{% if period %}<p class="muted period-range">{{ period.start|date:"j M Y" }} – {{ period.end|date:"j M Y" }}</p>{% endif %}
